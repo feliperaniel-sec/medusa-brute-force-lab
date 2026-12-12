@@ -135,7 +135,7 @@ Também demonstrou a importância de interpretar corretamente as mensagens apres
 **Evidência:**
 
 ![Resultado do teste DVWA](imagens/resultados-dvwa.png.png )
-![Resultado do teste DVWA](imagens/resultado-dvwa.png)
+![Resultado do teste DVWA](imagens/resultado-dvwa.png.png)
 
 ---
 
