@@ -88,7 +88,7 @@ A identificação de uma combinação válida evidencia a importância de utiliz
 
 **Evidência:**
 
-![Resultado do teste FTP](images/ftp-resultado.png)
+![Resultado do teste FTP](imagens/resultado-ftp.png.png)
 
 ---
 
@@ -134,7 +134,8 @@ Também demonstrou a importância de interpretar corretamente as mensagens apres
 
 **Evidência:**
 
-![Resultado do teste DVWA](images/dvwa-resultado.png)
+![Resultado do teste DVWA](imagens/resultados-dvwa.png.png )
+![Resultado do teste DVWA](imagens/resultado-dvwa.png)
 
 ---
 
@@ -175,7 +176,7 @@ Por isso, é importante restringir o acesso às informações administrativas e 
 
 **Evidência:**
 
-![Resultado da enumeração SMB](images/smb-enumeracao.png)
+![Resultado da enumeração SMB](imagens/resultados-usuários-SMB.png.png)
 
 ---
 
@@ -218,7 +219,7 @@ A atividade também demonstrou como informações obtidas durante a enumeração
 
 **Evidência:**
 
-![Resultado da autenticação SMB](images/smb-medusa-resultado.png)
+![Resultado da autenticação SMB](imagens/resultado-smb.png.png)
 
 ---
 
