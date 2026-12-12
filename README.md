@@ -88,7 +88,7 @@ A identificação de uma combinação válida evidencia a importância de utiliz
 
 **Evidência:**
 
-![Resultado do teste FTP](images/resultado-ftp.png.png)
+![Resultado do teste FTP](imagens/resultado-ftp.png.png)
 
 ---
 
