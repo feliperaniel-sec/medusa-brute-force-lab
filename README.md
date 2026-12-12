@@ -88,7 +88,7 @@ A identificação de uma combinação válida evidencia a importância de utiliz
 
 **Evidência:**
 
-![Resultado do teste FTP](imagens/resultado-ftp.png.png)
+![Resultado do teste FTP](images/ftp-resultado.png)
 
 ---
 
@@ -111,4 +111,167 @@ medusa -h 192.168.56.103 -U users.txt -P pass.txt -M http \
 
 **Observação sobre o comando:**
 
-Durante a execução, foram apresentados avisos como `WARNING: Invalid method`, indicando problemas na interpretação de parâmetros pelo
+Durante a execução, foram apresentados avisos como `WARNING: Invalid method`, indicando problemas na interpretação de parâmetros pelo módulo HTTP. Portanto, este comando está registrado como o comando utilizado durante a atividade, mas não deve ser tratado como uma configuração validada ou como exemplo de comando funcional.
+
+**Resultado obtido:**
+
+Durante a execução, o Medusa apresentou nove registros `ACCOUNT FOUND`, envolvendo quatro nomes de usuários:
+
+- `user`
+- `msfadmin`
+- `admin`
+- `root`
+
+Entretanto, também foram apresentados avisos relacionados a métodos inválidos.
+
+Por esse motivo, os resultados foram registrados como combinações reportadas pela ferramenta, mas não devem ser considerados credenciais confirmadas sem validação manual na tela de autenticação do DVWA.
+
+**Análise:**
+
+A atividade permitiu observar como ferramentas automatizadas podem testar combinações de usuários e senhas em aplicações web.
+
+Também demonstrou a importância de interpretar corretamente as mensagens apresentadas pela ferramenta, pois um resultado automatizado não deve ser considerado válido sem a devida verificação.
+
+**Evidência:**
+
+![Resultado do teste DVWA](images/dvwa-resultado.png)
+
+---
+
+### 5.3. Enumeração de usuários no serviço SMB
+
+**Objetivo:** identificar usuários e informações disponibilizadas pelo serviço SMB do ambiente de laboratório, utilizando técnicas de enumeração.
+
+**Comando utilizado:**
+
+```bash
+enum4linux -a 192.168.56.103 | tee enum4_output.txt
+```
+
+**Resultado obtido:**
+
+Durante a enumeração, foi possível identificar diversos nomes de usuários e seus respectivos RIDs.
+
+Entre os nomes identificados estão:
+
+- `root`
+- `admin`
+- `msfadmin`
+- `service`
+- `www-data`
+- `postgres`
+- `mysql`
+- `backup`
+- `nobody`
+- `sshd`
+
+A identificação desses nomes não confirma que todas as contas estejam habilitadas para autenticação ou que suas credenciais sejam válidas.
+
+**Análise:**
+
+A enumeração de usuários pode fornecer informações que facilitam etapas posteriores de uma avaliação de segurança, pois permite identificar nomes de contas existentes no serviço.
+
+Por isso, é importante restringir o acesso às informações administrativas e evitar a exposição desnecessária de dados sobre usuários e recursos da rede.
+
+**Evidência:**
+
+![Resultado da enumeração SMB](images/smb-enumeracao.png)
+
+---
+
+### 5.4. Teste de autenticação no serviço SMB
+
+**Objetivo:** verificar se as combinações de usuários e senhas utilizadas nos testes permitiam autenticação no serviço SMB.
+
+**Comandos utilizados:**
+
+```bash
+echo -e "user\nmsfadmin\nservice\nroot" > users.txt
+
+echo -e "password\n123456\nWelcome123\nmsfadmin" > pass.txt
+
+medusa -h 192.168.56.103 -U users.txt -P pass.txt -M smbnt -t 2 -T 50
+
+smbclient -L //192.168.56.103 -U msfadmin
+```
+
+**Resultado obtido:**
+
+Durante a execução do Medusa, foi identificada uma combinação de credenciais aceita pelo serviço SMB.
+
+- Serviço: SMBNT
+- Endereço do alvo: `192.168.56.103`
+- Usuário identificado: `msfadmin`
+- Resultado: `SUCCESS`
+- Recurso: `ADMIN$`
+- Permissão indicada pela ferramenta: `Access Allowed`
+
+A senha foi omitida deste relatório para evitar a exposição de credenciais.
+
+**Análise:**
+
+O resultado apresentado pelo Medusa indica que a autenticação foi bem-sucedida e que o acesso ao recurso administrativo `ADMIN$` foi permitido.
+
+Esse resultado merece atenção porque o acesso a compartilhamentos administrativos pode representar um risco significativo quando contas possuem senhas fracas ou permissões excessivas.
+
+A atividade também demonstrou como informações obtidas durante a enumeração de usuários podem contribuir para a análise da segurança de um serviço SMB.
+
+**Evidência:**
+
+![Resultado da autenticação SMB](images/smb-medusa-resultado.png)
+
+---
+
+## 6. Análise geral dos resultados
+
+As atividades realizadas permitiram observar diferentes aspectos da segurança de serviços de rede e aplicações web.
+
+Os principais resultados foram:
+
+| Atividade | Resultado |
+|---|---|
+| FTP | Uma combinação de credenciais identificada pelo Medusa. |
+| DVWA HTTP | Nove registros `ACCOUNT FOUND`, sem confirmação manual das credenciais devido aos avisos apresentados. |
+| Enumeração SMB | Identificação de diversos nomes de usuários e respectivos RIDs. |
+| Autenticação SMB | Uma combinação identificada com autenticação bem-sucedida e acesso permitido ao recurso `ADMIN$`. |
+
+Os testes demonstraram que senhas fracas, exposição de informações sobre usuários e permissões administrativas podem aumentar os riscos de comprometimento de um sistema.
+
+Também foi possível compreender a importância de analisar as mensagens das ferramentas e validar os resultados antes de tirar conclusões.
+
+## 7. Medidas de prevenção
+
+Para reduzir os riscos de ataques de força bruta e acessos não autorizados, algumas medidas de segurança são recomendadas:
+
+- Utilizar senhas fortes, longas e exclusivas.
+- Evitar senhas previsíveis ou relacionadas ao nome do usuário.
+- Implementar bloqueio temporário após várias tentativas incorretas de autenticação.
+- Utilizar autenticação multifator (MFA), quando disponível.
+- Monitorar registros de autenticação e atividades suspeitas.
+- Restringir o acesso a serviços FTP e SMB.
+- Desabilitar contas e serviços que não são utilizados.
+- Aplicar o princípio do menor privilégio.
+- Restringir o acesso a compartilhamentos administrativos.
+- Manter sistemas e serviços atualizados.
+
+## 8. Conclusão
+
+A realização deste projeto proporcionou uma experiência prática com a ferramenta Medusa e com técnicas utilizadas em testes de segurança da informação.
+
+Durante as atividades, foram realizados testes de autenticação nos serviços FTP, HTTP e SMB, além de uma etapa de enumeração de usuários.
+
+Os resultados permitiram compreender como credenciais fracas e informações expostas podem facilitar tentativas de acesso não autorizado.
+
+Além disso, o projeto contribuiu para o desenvolvimento de conhecimentos práticos sobre Kali Linux, serviços de rede, autenticação e análise de segurança.
+
+A atividade reforçou a importância de utilizar ferramentas de segurança de maneira responsável e sempre em ambientes autorizados.
+
+## 9. Referências
+
+- Medusa: https://github.com/foofus/medusa
+- Kali Linux: https://www.kali.org/docs/
+- DVWA: https://github.com/digininja/DVWA
+
+---
+
+**Projeto desenvolvido para fins educacionais e de aprendizado em Cibersegurança.**
